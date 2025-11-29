@@ -1,0 +1,190 @@
+📘 DevOps, Docker & Kubernetes - Study Notes (Day 2)
+
+Instructor: Shiva Gande
+Topic: Introduction to DevOps, SDLC, and the Evolution of Servers (Physical vs. Virtual vs. Containers)
+
+1. What is DevOps?
+
+  DevOps is not a tool; it is a methodology/process. It is the combination of Development and Operations.
+  
+  Development (in DevOps context):
+  
+  This does not mean writing application code (like Java/Python for the product).
+  
+  It means writing scripts to automate the deployment of infrastructure.
+  
+  Example: Scripts to create servers, set up networks, etc.
+  
+  Operations:
+  
+  Involves maintaining the infrastructure.
+  
+  Tasks: Security updates, deploying new versions of applications, resolving server issues.
+  
+  Summary: DevOps uses various tools at different stages to automate manual activities involved in the software delivery process.
+
+2. What is an Application?
+
+  In simple terms, an Application is a Website.
+  
+  Examples: Amazon.in, Netflix, IRCTC.
+  
+  It is the interface that users access to perform actions.
+  
+  Role: Developers build it; DevOps engineers deploy it onto servers to make it accessible to the world.
+
+3. What is SDLC (Software Development Life Cycle)?
+
+  SDLC is the industry-standard process used to design, develop, and test software. It consists of 6 Phases:
+  
+  Analysis / Requirements: Gathering details (How many resources needed? How many people? What is the budget?).
+  
+  Design: Creating the system architecture (Where should the login button go? How does the database connect?).
+  
+  Development: Writing the code using programming languages (Java, .NET, Python, etc.) and writing Unit Tests.
+  
+  Testing: QA team tests the functionality (Performance testing, Smoke testing, etc.).
+  
+  Deployment: Placing the application onto servers so users can access it.
+  
+  Note: This is where Docker & Kubernetes fit into the process.
+  
+  Maintenance: Monitoring, patching security holes, and deploying updates.
+
+4. Evolution of Deployment Infrastructure
+
+  To understand why we need Docker, we must look at how servers were used in the past.
+  
+  A. Physical Servers (The Old Way)
+
+    In the past, companies bought massive physical hardware (CPU, RAM, Hard disks) to run applications.
+    
+    Scenario:
+    
+      Physical Server Capacity: 10 CPUs, 10GB RAM.
+      
+      Application Requirement: 1 CPU, 1GB RAM.
+    
+    Disadvantages:
+    
+      Resource Wastage: If App uses 1GB, the remaining 9GB is wasted. You cannot easily share it securely in the old model.
+      
+      No High Availability: If the physical server crashes, the application dies. There is no automatic recovery.
+      
+      Huge Cost: To run 100 different applications, you would need to buy 100 physical servers. This requires massive data center space and power.
+      
+      High Maintenance: Requires a dedicated team for hardware maintenance, cooling, wiring, etc.
+    
+    Diagram: Physical Server Architecture
+    
+      +---------------------------------------+
+      |           Application (App 1)         |
+      +---------------------------------------+
+      |            Operating System           |
+      |      (Windows / Linux / MacOS)        |
+      +---------------------------------------+
+      |            Physical Server            |
+      |       (CPU, RAM, Storage, NIC)        |
+      +---------------------------------------+
+
+  B. Virtualization (Virtual Machines - VMs)
+
+  To solve the cost and resource wastage of physical servers, the industry moved to Virtualization.
+  
+  Concept: You install a piece of software called a Hypervisor (Virtualization Software like VMware, Hyper-V) on top of the physical server.
+  
+  Function: The software divides the physical resources into smaller logical units called Virtual Machines (VMs).
+
+  Scenario:
+  
+    Physical Server: 10 CPU, 10GB RAM.
+    
+    You create 3 VMs.
+    
+    VM 1: 3 CPU, 3GB RAM (Runs App 1)
+    
+    VM 2: 3 CPU, 3GB RAM (Runs App 2)
+    
+    VM 3: 3 CPU, 3GB RAM (Runs App 3)
+  
+  Advantages:
+  
+    ✅ Reduced Resource Wastage: Multiple apps run on one physical server.
+    
+    ✅ Reduced Cost: You buy 1 physical server but run multiple apps.
+  
+  Disadvantages (Why we moved to Docker):
+  
+    ❌ No Automatic High Availability: If a specific VM crashes, the application inside it dies. It does not automatically recreate itself instantly without complex configurations.
+    
+    ❌ Heavyweight: Each VM requires its own full Operating System (Guest OS), which consumes resources just to run the OS, not the app.
+  
+  Diagram: Virtualization Architecture
+    
+    +-------------+   +-------------+   +-------------+
+    |    App 1    |   |    App 2    |   |    App 3    |
+    +-------------+   +-------------+   +-------------+
+    |  Guest OS   |   |  Guest OS   |   |  Guest OS   |
+    +-------------+   +-------------+   +-------------+
+    |     VM 1    |   |     VM 2    |   |     VM 3    |
+    +-------------+---+-------------+---+-------------+
+    |           Virtualization Software               |
+    |             (Hypervisor / VMware)               |
+    +-------------------------------------------------+
+    |               Host Operating System             |
+    +-------------------------------------------------+
+    |                  Physical Server                |
+    +-------------------------------------------------+
+C. Containerization (Docker & Kubernetes)
+
+  This is the modern standard. We deploy applications as Containers on top of Virtual Machines (usually in the cloud like AWS).
+  
+  Docker: A tool to package the application and its dependencies into a lightweight "Container".
+  
+  Kubernetes: An Orchestration Tool. It manages the containers.
+
+Key Advantages over VMs:
+
+  High Availability (Self-Healing): This is the main selling point. If an application (container) dies, Kubernetes detects it immediately and automatically restarts or recreates it.
+  
+  Lightweight: Containers share the OS kernel. They don't need a full Operating System per application, saving RAM and CPU.
+  
+  Cost Effective: Maximizes resource usage on the cloud.
+
+Diagram: Kubernetes Cluster Architecture
+  (Note: We provision VMs on AWS, install Docker/K8s, and then deploy apps)
+  
+        +------------------------------+
+         |     Kubernetes Cluster      |
+         |                             |
+         |  +-------+       +-------+  |
+         |  |  App1 |       |  App2 |  | <-- Containers (Managed by K8s)
+         |  +-------+       +-------+  |
+         |      ^               ^      |
+         |      |               |      |
+         |  +-------+       +-------+  |
+         |  | Docker|       | Docker|  | <-- Container Engine
+         |  +-------+       +-------+  |
+         |  |  VM 1 |       |  VM 2 |  | <-- Virtual Machines (Nodes)
+         |  +-------+       +-------+  |
+         +-----------------------------+
+                       |
+              (Running on Cloud/Physical Hardware)
+
+5. Frequently Asked Questions (From Q&A)
+
+Do I need programming knowledge?
+
+No deep programming knowledge is required. You only need to understand basic syntax (like YAML for Kubernetes) which will be taught.
+
+Do I need Docker Certification?
+
+Knowledge is more important than certification. Companies interview based on skills, but certification can be a filter. The course covers enough to pass certifications if you choose to take them.
+
+How do we practice (Lab Setup)?
+
+Recommendation: Create an AWS Free Tier account.
+
+We will create Virtual Machines (EC2 instances) on AWS to install Docker and Kubernetes.
+
+Reason: Running a full Kubernetes cluster on a personal laptop (like Lenovo Windows) can be very heavy and slow down your system. Cloud is the industry standard.
