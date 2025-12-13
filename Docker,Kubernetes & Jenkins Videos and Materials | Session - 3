@@ -1,0 +1,103 @@
+
+##1. Kubernetes vs. Docker Swarm
+    | Feature | Kubernetes (K8s) | Docker Swarm |
+    | --- | --- | --- |
+    | **Supported Container Runtimes** | Supports **all** container runtime engines (e.g., Docker, CRI-O, Containerd). | Supports **only** Docker. |
+    | **Reason for K8s Popularity** | Flexibility and broad compatibility with different container technologies. | Limited to Docker, which is a key disadvantage. |
+    | **Internal Engine Use** | Internally uses a container runtime engine to run containers. | Internally uses Docker. |
+
+---
+
+##2. Kubernetes Cluster Terminology and Architecture Kubernetes Cluster is a combination of multiple servers (or virtual machines/EC2 machines) known as **Nodes**.
+
+    ###2.1. Nodes*
+        **Definition:** The virtual machines (e.g., EC2 instances) that form the cluster.
+        * **Types of Nodes:**
+          1. **Master Node (Control Plane):**
+          * **Responsibility:** Maintains the **entire** Kubernetes cluster.
+          * **Key Functions:** Authentication, authorization, deciding where to deploy applications, and overall management.
+          * **Information Storage:** Contains all information about the cluster, including worker nodes and deployed applications.
+          * **Components:** Contains management applications like the Cube API server.
+          * **Deployment:** Industry standard is **not** to deploy user applications on the Master Node, although it is technically possible.
+      
+          
+          2. **Worker Nodes:**
+          * **Responsibility:** Used **only** for deploying user applications.
+          * **Management:** Not responsible for cluster maintenance.
+    
+    ###2.2. Pods
+      * **Definition:** The **smallest unit** in Kubernetes. Applications are deployed as Pods.
+      * **Deployment:** Pods are deployed inside the Nodes (specifically, the Worker Nodes).
+      * **Contents:** Inside a Pod, there is a **Container**. Inside the container, the actual application is in a running state.
+      * **Multi-Container Pods:** A single Pod can contain multiple containers (e.g., a main application container and a sidecar container for logging).
+    
+    ###2.3. Diagram of a Kubernetes Cluster (Conceptual)```
+    +------------------------------------------------------+
+    |             Kubernetes Cluster (Super-set)           |
+    +------------------------------------------------------+
+    |  +----------------+   +----------------+   +----------------+
+    |  |   Master Node  |   | Worker Node 1  |   | Worker Node 2  |
+    |  | (Control Plane)|   |                |   |                |
+    |  | - Mgt. Apps    |   | +----------+   |   | +----------+   |
+    |  | - Auth/Maint.  |   | |   Pod A  |   |   | |   Pod C  |   |
+    |  +----------------+   | +----------+   |   | +----------+   |
+    |                       |   (Container   |   |   (Container   |
+    |                       |    Running)    |   |    Running)    |
+    |                       | +----------+   |   | +----------+   |
+    |                       | |   Pod B  |   |   | |   Pod D  |   |
+    |                       | +----------+   |   | +----------+   |
+    |                       +----------------+   +----------------+
+    +------------------------------------------------------+
+    
+    ```
+    
+    ###2.4. Key Tool: CubeCTL
+      * **Definition:** A command-line client/tool used to **connect and interact** with the Kubernetes cluster.
+      * **Function:** Used to deploy applications, get cluster information, and perform all necessary actions on the cluster.
+      * **Installation:** Must be installed on your **local machine** (or any machine from which you want to access the cluster).
+
+---
+
+##3. Methods for Creating a Kubernetes Cluster
+
+    ###3.1. MiniKube (Single-Node Cluster)* **Use Case:** Only for practice and local development, **not** for real-time industry use.
+        * **Architecture:** A **single-node cluster** where all Master Node components and user applications are deployed on the same EC2 machine.
+        * **Steps Overview:**
+        1. Launch an EC2 Instance (T3 Medium size recommended).
+        2. Install Docker (as the container runtime engine).
+        3. Install CubeCTL client.
+        4. Install MiniKube.
+        5. Run `minikube start`.
+        6. Verify with `kubectl get nodes` (will show only one node labeled as the `control-plane`).
+    
+    ###3.2. CubeADM (Manual Multi-Node Cluster)* 
+    **Use Case:** Demonstrative/practice multi-node cluster, **not** typically used in real-time industry deployments.
+    * **Architecture:** Explicitly creates one Master Node and one or more Worker Nodes (e.g., three instances: Master, Worker 1, Worker 2).
+    * **Container Runtime:** In the session, **CRI-O** was installed as the container runtime engine instead of Docker.
+    * **Steps Overview:**
+    1. Launch three EC2 Instances (Master, Worker 1, Worker 2).
+    2. Install necessary software (CRI-O, CubeCTL, etc.) on **all three nodes** using a common shell script (`common.sh`).
+    3. Execute a master-specific script (`master.sh`) on the **Master Node only** to initialize the cluster.
+    4. Generate a **join token** from the Master Node using `kubeadm token create --print-join-command`.
+    5. Execute the join command on the **Worker Nodes** to connect them to the Master Node.
+    6. Verify with `kubectl get nodes` on the Master Node (shows Master and all Worker Nodes).
+    7. *Optional:* To access the cluster from a local machine, copy the cluster's **`admin.conf`** file from the master node (`/etc/kubernetes/admin.conf`) and save it as your local CubeCTL config file (`~/.kube/config`).
+    
+    ###3.3. AWS EKS (Elastic Kubernetes Service) with EKSCTL* **Use Case:** The standard, real-time method for creating a Kubernetes cluster on AWS.
+    * **Architecture:** Master components are fully **managed by AWS**. The user only manages the Worker Nodes.
+    * **Automation:** Cluster creation is automated using a configuration file (e.g., `cluster-config.yml`) and a single command.
+    * **Steps Overview:**
+    1. Install **EKSCTL** (client tool for creating EKS clusters) on your local machine.
+    2. Create a configuration file (`cluster-config.yml`) defining the cluster specifications (version, region, node groups, etc.).
+    3. Execute the command: `eksctl create cluster -f cluster-config.yml`.
+    4. The cluster is created automatically (takes about 30-40 minutes).
+
+---
+
+##4. Required Local Tools for Kubernetes ClassesTo follow along with the course, the following tools should be installed on your local machine:
+    
+    1. **CubeCTL:** To interact with the cluster.
+    2. **EKSCTL:** To create EKS clusters.
+    3. **K9s:** A dashboard/visualization tool for viewing the cluster.
+    4. **Helm:** A package manager for deploying applications.
+    5. **AWS CLI:** To connect your local machine to your AWS account.
